@@ -627,11 +627,12 @@ How can we find a number \(e\) that makes this work?
 
 **** derivative in general?
 \[
-e^{x+h} = e^xe^h = e^x\paren[\agray{.2}\big]{1+h+{\ogray o(h)}} =e^x+ e^xh + {\ogray o(h)}
+e^{x+h} = e^xe^h = e^x\paren[\agray{.2}\big]{1+h+{\ogray o(h)}} =e^x+ {\dblue e^x}\h + {\ogray o(h)}
 \]
-
-
-
+So
+\[
+  (e^x)' = e^x
+\]
 *** TODO newton's method?
 * higher dimensions
 ** we need to know what linearity means in higher dimensions
