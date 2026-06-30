@@ -1,0 +1,105 @@
+\usepackage[tracking=smallcaps]{microtype}
+\usepackage{riley}
+\usepackage{riley-libertine} 
+\setmonofont{Inconsolata LGC Nerd Font Mono}[Scale=.85]
+
+% org-mode stuff
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage[normalem]{ulem}
+
+\usepackage{svg}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, graphs, graphdrawing, quotes, shapes.geometric, decorations.pathmorphing, cd}
+\usegdlibrary{force}
+\usegdlibrary{circular}
+
+\newcommand{\gray}[1]{{\color{gray}#1}} \newcommand{\black}[1]{{\color{black}#1}} \newcommand{\gparen}[1]{\left .\!{\gray{\paren{\black{#1}}}}\!\right.}
+\newcommand{\bigE}{\mathop{\raisebox{-.5em}{\text{\color[gray]{.31}\Huge\(\expect\)}}}}
+\def\TODO{{\color{red!80!black}\textsc{Todo}}}
+\def\DONE{{\color{green!30!black}\textsc{Done}}}
+% (setf 
+%  org-latex-format-headline-function
+%  (lambda
+%    (todo _todo-type priority text tags _info)
+%    "Default format function for a headline.
+% See `org-latex-format-headline-function' for details."
+%    (concat
+%     (and todo "\\todo{} ")
+%     (and priority (format "\\framebox{\\#%c} " priority))
+%     text
+%     (and tags
+%          (format "\\hfill{}\\textsc{%s}"
+%                  (mapconcat #'org-latex--protect-text tags ":"))))))
+
+\usepackage[hyperref=true,style=alphabetic]{biblatex}
+\addbibresource{bib.bib}
+\setcounter{biburllcpenalty}{1000}
+
+% depth
+\usepackage{enumitem}
+\setlistdepth{20}
+\renewlist{enumerate}{enumerate}{20}
+\setlist[enumerate]{label=\arabic*.}
+
+
+\let\oldimplies\implies
+\def\implies{\color{gray}\oldimplies\color{black}}
+\let\oldiff\iff
+\def\iff{\color{gray}\oldiff\color{black}}
+
+%\setmainfont{TeX Gyre Pagella}[Ligatures={Common,Required,TeX},Numbers=OldStyle,size=8pt]
+% \setmonofont{Inconsolata LGC Nerd Font Mono}[Scale=.95]
+
+\def\dsh/{\discretionary{}{}{\,}--\discretionary{}{}{\,}}
+\def\hint#1{\par{}Hint:\hfill\tiny\rotatebox[origin=c]{180}{%
+    \begin{minipage}{.6\linewidth}#1\end{minipage}}}
+
+\def\L{\mathcal L}
+
+\def\dist{d}
+\def\touch{T}
+
+\def\catfont#1{\texttt{#1}}
+\def\topcat{\catfont{top}}
+\def\grpcat{\catfont{grp}}
+\DeclareMathOperator{\pathcat}{\catfont{path}}
+\DeclareMathOperator{\cat}{\catfont{cat}}
+\DeclareMathOperator{\modrcat}{\catfont{mod-}R}
+\DeclareMathOperator{\chaincat}{\catfont{chain}}
+\newcommand{\Ire}{I}
+\newcommand{\I}{\mathcal I}
+\def\fund{\pi\,}
+
+\def\hteq{\simeq}
+\newcommand{\To}{\Rightarrow}
+
+\def\blank{{\color{lightgray}\_}}
+
+\DeclareMathOperator{\colim}{\textrm{colim}}
+\DeclareMathOperator{\coker}{\textrm{coker}}
+\def\ar{\texttt{ar}}
+\def\ob{\texttt{ob}}
+
+\def\cx{\Z\!\!\downarrow\,}
+\def\sxcat{\triangle}
+\def\sxre{\Delta}
+\def\e{\texttt e}
+
+\def\agray#1{\color[gray]{#1}}
+\def\ogray#1{\agray{.5}#1}
+
+\def\cl{\overline}
+
+\def\dblue{\color{black!16!blue}}
+
+\let\oldvec\vec
+
+\def\hcolor{black!60!green}
+\def\h{{\color{\hcolor}h}}
+
+\def\littleo{o}
+\def\o{\littleo}
+
+\SetProtrusion[load=default]{font=*}{ {„}={1000,1000}, {‟}={1000,1000}, {.}={,1000}, {,}={,1000}, {-} = {,1000} , {;}={,900}, {:}={,900}, {?}={,400}, {\textquotedblleft} = {900,900}, {\textquotedblright}={900,900}, {\textquoteleft} = {1000,},{\textquoteright}={,1000} }

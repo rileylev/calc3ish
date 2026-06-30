@@ -1,0 +1,950 @@
+#+title: Calc
+#+LANGUAGE: en
+#+LATEX_COMPILER: lualatex
+#+LATEX_CLASS: scrartcl
+#+LATEX_CLASS_OPTIONS: [a5paper]
+#+LATEX_HEADER: \input{header.tex}
+#+OPTIONS: toc:nil
+#+LATEX: \allowdisplaybreaks
+* requirements :noexport:
+** tyler
+*** multi
+*** reals?
+*** review
+**** general overview
+**** quick & dirty
+***** limit?  
+*** applications
+**** pchem
+**** nifty real world stuff
+**** theory (y)
+**** statistical thermo
+***** stats in general?
+***** boltzman?
+*** structure things?
+**** graphs and diagrams
+**** history?
+**** python?  
+*** maybe other things
+**** group theory?
+** kaushik's requests :kaushik:
+*** taylor series
+* my approach
+** goal
+*** Show y'all the /modern/ view mathematicians have of calc 3 like \cite{spivak-manifold},
+*** with lots of visualizations
+*** and without assuming y'all are mathematicians
+*** in particular, I want to show that the /modern/ view is a natural way of looking at it
+*** give you the best tools i can for thinking about it without dragging you through an entire math degree
+** quirks
+*** I think the correct way of doing calc 3 is through linear algebra
+* review
+** review calc 1 but in a way that prepares for multi
+** affine vs linear
+*** for consistency with terms for higher dimensions, we're gonna talk weird
+*** a linear function means a /proportion/: :defn:
+\[f(x)=kx\]
+**** its graph is a line that goes /through the origin/!
+#+begin_export latex
+\[
+  \def\pic#1{
+  \begin{tikzpicture}
+    \def\k{#1}
+    %
+    \clip (0,0) circle (1);
+    \draw[<->, gray] (-1,0) -- (1,0);
+    \draw[<->, gray] (0,-1) -- (0,1);
+    \draw (-1,-\k) -- (1,\k);
+    \draw[fill](0,0) circle (.04);
+  \end{tikzpicture}
+  }
+  \pic{.5}\qquad\qquad
+  \pic{1}\qquad\qquad
+  \pic{2}
+\]
+#+end_export
+*** an /affine/ function is allowed to have different \(y\)-intercepts: 
+\[
+  f(x) = \grayunderbrace{a}{\text{const}} + \grayunderbrace{kx}{\text{linear}}
+\]
+#+begin_export latex
+\[
+  \def\pic#1#2{
+  \begin{tikzpicture}
+    \def\k{#1}
+    \def\a{#2}
+    %
+    \clip (0,0) circle (1);
+    \draw[<->, gray] (-1,0) -- (1,0);
+    \draw[<->, gray] (0,-1) -- (0,1);
+    \draw (-1,-\k+\a) -- (1,\k+\a);
+    \draw[fill](0,\a) circle (.04);
+  \end{tikzpicture}
+  }
+  \pic{1}{.2}
+  \qquad\qquad
+  \pic{.2}{-.4}
+\]
+#+end_export
+**** affine function is a constant plus a linear function :defn:
+**** this is your "\(y=mx+b\)"
+**** If \(f\) is affine then \(\Delta f\) is linear:
+#+begin_export latex
+\def\Dx{\,{\color{\hcolor}\Delta x}\,}
+\begin{align*}
+  f(x_0+\Dx)&= a+kx_0+k\Dx \\
+  f(x_0) &= a+kx_0 \\
+  \Delta f&= k\Dx
+\end{align*}
+#+end_export
+***** to save space, write \(\h=\Dx\)
+#+begin_export latex
+{
+  \def\Dx{\h}
+  \begin{align*}
+    f(x_0+\Dx)&= a+kx_0+k\Dx \\
+    f(x_0) &= a+kx_0 \\
+    \Delta f&= k\Dx
+  \end{align*}
+}
+#+end_export
+** derivative
+*** key idea = locally +linear+ affine approximation
+**** "smooth" functions look approximately affine /around/ a /specific/ point
+\[
+  f(x+\h)\approx f(x) + {\dblue k}\, \h
+\]
+
+***** the correct \(k\) depends on \(x\), so call it \(\dblue f'(x)\)
+#+begin_export latex
+\begin{equation}
+  \label{d-approx-affine}
+  f(x+\h)\approx f(x) + {\dblue f'(x)}\, \h
+\end{equation}
+#+end_export
+***** local, /around/ a /specific/ point meaning as you zoom in on your specific \(x\), the approximation looks better and better
+**** picture
+#+begin_export latex
+{
+  \def\dstyle{blue}
+  \def\dpic#1{
+    \[
+      \def\outercirc{[black!30, thin, opacity=.5]}
+      \def\x{#1}
+      \begin{matrix}
+        \begin{tikzpicture}
+          \clip (-1,-1) rectangle (1,1);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.04);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h, \dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.4);
+        \end{tikzpicture}
+      \end{matrix}
+      \xRightarrow{\ \text{zoom}\ }
+      \begin{matrix}
+        \begin{tikzpicture}[scale=2]
+          \clip (\x,{(\x)^2}) circle (.4);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.02);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.4);
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.2);
+        \end{tikzpicture}
+      \end{matrix}
+      \xRightarrow{\ \text{zoom}\ }
+      \begin{matrix}
+        \begin{tikzpicture}[scale=4]
+          \clip (\x,{(\x)^2}) circle (.2);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.01);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.2);
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.1);
+        \end{tikzpicture}
+      \end{matrix}
+      \xRightarrow{\ \text{zoom}\ }
+      \begin{matrix}
+        \begin{tikzpicture}[scale=8]
+          \clip (\x,{(\x)^2}) circle (.1);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.005);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.1);
+        \end{tikzpicture}
+      \end{matrix}
+    \]
+  }
+  \dpic{-.3}
+  \dpic{0}
+  \dpic{.3}
+}
+#+end_export
+***** TODO spin this off into an applet?
+**** this captures a simplified version of what a function does /locally/
+***** velocity, instantaneous rate of change
+***** but probably not overall
+**** fails at rough points
+#+begin_export latex
+{
+  \def\dstyle{blue}
+  \[
+    \def\outercirc{[black!30, thin, opacity=.5]}
+    \def\x{0}
+    \begin{matrix}
+      \begin{tikzpicture}
+        \clip (-1,-1) rectangle (1,1);
+        \draw (-1,1) -- (0,0) -- (1,1);
+        \draw[\dstyle] (-1,0) -- (1,0);
+        \fill (\x,{(\x)^2}) circle (.04);
+        \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.4);
+      \end{tikzpicture}
+    \end{matrix}
+    \xRightarrow{\ \text{zoom}\ }
+    \begin{matrix}
+      \begin{tikzpicture}[scale=3]
+        \clip (0,0) circle (.4);
+        \draw (-1,1) -- (0,0) -- (1,1);
+        \draw[\dstyle] (-1,0) -- (1,0);
+        \fill (\x,{(\x)^2}) circle (.02);
+        \draw[lightgray,thin,opacity=.9] (\x,{(\x)^2}) circle (.4);
+        \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.2);
+      \end{tikzpicture}
+    \end{matrix}
+    \xRightarrow{\ \text{zoom}\ }
+    \begin{matrix}
+      \begin{tikzpicture}[scale=6]
+        \clip (0,0) circle (.2);
+        \draw (-1,1) -- (0,0) -- (1,1);
+        \draw[\dstyle] (-1,0) -- (1,0);
+        \fill (\x,{(\x)^2}) circle (.01);
+        \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.2);
+      \end{tikzpicture}
+    \end{matrix}
+  \]
+}
+#+end_export
+***** the function doesn't look more affine when you zoom in
+**** so we need to know what it means for the approximation to be "good"
+***** specifically, the error should shrink /faster than linear/:
+\[
+  E_x(\h)= \grayunderbrace{f(x+\h)}{\text{true val}} - \grayunderbrace{\paren[\agray{.2}\big]{f(x)+{\dblue f'(x)}\,\h}}{\text{approx val}}
+\]
+Rewrite \eqref{d-approx-affine} using \(E_x\):
+\[
+  f(x+\h) = \grayoverbrace{f(x)}{\text{const}}+\grayoverbrace{{\dblue f'(x)}\,\h}{\text{linear}} + \grayunderbrace{E_x(\h)}{\text{faster??}}
+\]
+*** order of growth/shrinkage
+**** effect of exponents on size of a positive number:
+***** grow if greater than 1
+***** shrink if less than
+***** so we can say as \(\h\to 0\) that \(\h^2\to 0\) /faster/ than \(\h\) but \(\sqrt \h \to 0\) /slower/ than \(h\)
+**** Say \(\alpha(\h) \to 0\) /faster/ than \(\beta(\h)\) as \(h\to 0\)
+***** written
+\[
+  \alpha(\h) \in \o_{\h\to 0}\paren[\agray{.2}\big]{\beta(\h)}
+\]
+or, when it's clear from context, 
+\[
+  \alpha(\h) \in \o\paren[\agray{.2}\big]{\beta(\h)}
+\]
+***** when
+\[
+  \lim_{\h\to 0} \frac{\alpha(\h)}{\beta(\h)} = 0
+\]
+***** pronounced "little-oh"
+***** \(o\) stands for order
+***** why does this work? 
+****** If \(f(\h)\to0\) /faster/ than \(g(\h)\), 
+\[
+  \frac{f(\h)}{g(\h)} \approx \frac{0}{g(\h)} \to 0
+\]
+****** If \(f(\h)\to 0\) /slower/ than \(g(\h)\), 
+\[
+  \frac{f(\h)}{g(\h)} \approx \frac{f(\h)}{0} \quad\text{undefined}
+\]
+****** If same speed, 
+\[
+  \frac{f(\h)}{g(\h)} \approx \frac{kg(\h)}{g(\h)} \to k \neq 0
+\]
+***** If a function shrinks faster than linear, \ie, \(\o(\h)\), it's called /sublinear/
+*** derivative proper
+**** Now we can make \eqref{d-approx-affine} precise: 
+***** Derivative at \(x\) :defn:
+The function \(f\) has a derivative /at/ \(x\), called \(\dblue f'(x)\), when 
+\[
+  f(x+\h)= f(x) + {\dblue f'(x)}\,\h + E_x(\h)
+\]
+
+with \(E_x(\h)\in \o(\h)\). Abbreviate this
+#+begin_export latex
+\begin{equation}
+  \label{d-def}
+  f(x+\h) = f(x) + {\dblue f'(x)}\,\h + \o(\h)
+\end{equation}
+#+end_export
+because the details of the error don't matter, just that it's /sublinear/.
+***** I like this notation because
+****** you can get pretty far by just pretending differentiable functions are affine
+****** but to make sure you get the right answer, you need to know the error is sublinear
+****** little \(\o\) notation strikes a good balance between these
+***** Compare to the zooming-in diagrams
+****** the zoom level corresponds to \(\h\). Zooming in scales /up/ the distances so that \(\h\) looks like \(1\). This is a visual depiction of dividing by \(\h\). So if zooming in makes the function look increasingly linear, then the difference between the true function and its affine approximation shrinks /faster/ than \(\h\)
+#+begin_export latex
+{
+  \def\dstyle{blue}
+    \[
+      \def\outercirc{[black!30, thin, opacity=.5]}
+      \def\x{0}
+      \begin{matrix}
+        \begin{tikzpicture}
+          \clip (-1,-1) rectangle (1,1);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.04);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h, \dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.4);
+        \end{tikzpicture}
+      \end{matrix}
+      \implies
+      \begin{matrix}
+        \begin{tikzpicture}[scale=2]
+          \clip (\x,{(\x)^2}) circle (.4);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.02);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.4);
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.2);
+        \end{tikzpicture}
+      \end{matrix}
+      \implies
+      \begin{matrix}
+        \begin{tikzpicture}[scale=4]
+          \clip (\x,{(\x)^2}) circle (.2);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.01);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.2);
+          \draw[gray,opacity=.5] (\x,{(\x)^2}) circle (.1);
+        \end{tikzpicture}
+      \end{matrix}
+      \implies
+      \begin{matrix}
+        \begin{tikzpicture}[scale=8]
+          \clip (\x,{(\x)^2}) circle (.1);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\t] plot (\t,{(\t)^2});
+          \fill (\x,{(\x)^2}) circle (.005);
+          \draw[samples={10}, domain=-1:1, smooth, variable=\h,\dstyle] plot (\x+\h,{(\x)^2+2*\x* \h });
+          \draw\outercirc (\x,{(\x)^2}) circle (.1);
+        \end{tikzpicture}
+      \end{matrix}
+    \]
+  }
+#+end_export
+******* TODO is this coherent?
+**** If this succeeds at a point \(x\), say \(f\) is /differentiable/ at \(x\)
+***** it's easy to find examples where functions aren't differentiable at a specific point
+****** absolute value is not differentiable at \(0\):
+#+begin_export latex
+\[
+  \begin{tikzpicture}[scale=2]
+    \draw[lightgray] (-1,0) --(1,0) (0,-1) --(0,1);
+    \draw (-1,1) -- (0,0) -- (1,1);
+  \end{tikzpicture}
+\]
+#+end_export
+***** but some functions are differentiable at no points (rough fractals)
+****** Weierstrass function: the first continuous but nowhere differentiable function discovered
+\[
+\includesvg[width=.8\textwidth]{graphics/WeierstrassFunction.svg}
+\]
+#+begin_export latex
+\begin{center}
+  By Eeyore22 - Own work, Public Domain, \url{https://commons.wikimedia.org/w/index.php?curid=5075959}
+\end{center}
+#+end_export
+I'm not sure what version was used in the picture, but the equation is something like
+\[
+f(x)=\sum_{n=0}^\infty \frac{\cos(7^n\pi x)}{2^n}
+\]
+\cite{weierstrass-fn}
+****** TODO check out fractal functions for easier examples?  https://www.sciencedirect.com/topics/mathematics/fractal-function
+****** TODO take the derivative? Certainly, elementwise it diverges.
+** Hooke's law
+*** Law
+The spring force
+\[
+F(x) = -k x
+\]
+*** only valid within a range
+*** because it's taking a linear approximation of the /true/ spring function
+** recover the calc 1 definition
+#+begin_export latex
+\begin{align*}
+  f(x+\h) &= f(x)+{\dblue f'(x)}\h +o(\h) \\
+  \intertext{Solve for \(\dblue f'(x)\):}
+  {\dblue f'(x)} \h&= f(x+\h)-f(x)-o(\h) \\
+  {\dblue f'(x)} &=\frac{f(x+\h)-f(x)}{\h} - \frac{o(\h)}{\h} \\
+  \intertext{Let \(\h\to0\) to get rid of the error:}
+  {\dblue f'(x)} &=\lim_{\h\to 0}\frac{f(x+\h)-f(x)}{\h} \,-\!\!\! \grayunderbrace{\lim_{\h\to0}\frac{o(\h)}{\h}}{
+         \begin{smallmatrix}
+           {}=\,0\\ \text{because}\\ \text{\(o(\h)\) shrinks fast}
+         \end{smallmatrix}
+         } \\
+\end{align*}
+#+end_export
+** deriving the rules
+*** chain rule 
+**** sloppy version (not tracking errors)
+#+begin_export latex
+\def\k{{\color{\hcolor}k}}
+\begin{align*}
+  \paren{f\circ g}(x+\h) &= f\paren{g\paren{x+\h}} = {?} \\
+  g\paren{x+\h}&\approx g(x) + {\dblue g'(x)}\h \\
+  \intertext{But \(f\) has a derivative at \(y=g(x)\), so expand:}
+  f(y+\k)&\approx f(y) +{\dblue f'(y)}\k \\
+  f\paren[\agray{.2}\big]{g(x)+f'(y)k}&\approx f\paren[\agray{.2}\big]{g(x)} + {\dblue f'\paren[\color{blue!70}\big]{g(x)} g'(x)}\h 
+\end{align*}
+#+end_export
+**** juggling the errors:
+if \(f(\h),g(\h)\in \o(\h)\),
+***** then
+\[
+  f(\h)+g(\h) \in \o(\h)
+\]
+because
+\[
+  \lim_{\h\to 0} \frac{f(\h)+g(\h)}{\h} = 
+  \lim_{\h\to 0} \frac{f(\h)}{\h}+\lim_{\h\to 0}\frac {g(\h)}{\h} = 0
+\]
+***** and, if \(k\) does not depend on \(\h\),
+\[
+  kf(\h),f(k\h) \in \o(\h)
+\]
+***** Abbreviate this
+\[
+  \o(\h)+\o(\h) = \o(\h) \quad\text{and}\quad k\o(\h) = \o(\h) = \o(k\h)
+\]
+**** chain rule
+#+begin_export latex
+{
+  \def\k{{\color{\hcolor} k}}
+\begin{align*}
+  \paren{f\circ g}(x+\h)&=f\paren[\agray{.2}\big]{g(x+\h)}={?} \\
+  g(x+\h) &= g(x)+{\dblue g'(x)}\h + {\ogray o(h)} \\
+  f\paren[\agray{.2}\big]{g(x+\h)}&= f\paren[\agray{.3}\Big]{\grayunderbrace{g(x)}{y}+\grayunderbrace{{\dblue g'(x)}\h+{\ogray o(h)}}{\k}} \\
+  \intertext{But \(f\) has a derivative at \(y=g(x)\), so expand}
+  f(y+\k) &= f(y) + f'(y)\k +{\ogray o(k)} \\
+  f\paren[\agray{.2}\big]{g(x+\h)}
+                        &=
+                          f\paren[\agray{.2}\big]{g(x)}
+                          + \grayunderbrace{f'\paren[\agray{.2}\big]{g(x)}\paren[\agray{.2}\big]{g'(x)\h + {\ogray o(h)}}}{f'\paren{g(x)}g'(x)\h+{\ogray o(h)}}
+                          +
+                          \grayunderbrace{\ogray o\paren{g'(x)h+o(h)}}{\ogray o(h)}\\
+  \grayoverbrace{f\paren[\agray{.2}\big]{g(x+\h)}}{(f\circ g)(x+\h)}&= \grayunderbrace{f\paren[\agray{.2}\big]{g(x)}}{(f\circ g)(x)} +\: {{\dblue\grayunderbrace[blue!25]{ f'\paren[\color{lightgray!40!blue}\big]{g(x)}g'(x)}{(f\circ g)'(x)}}\,\h} {}+ {\ogray o(h)} \\
+\end{align*}
+}
+#+end_export
+**** TODO pictures?
+*** product rule
+#+begin_export latex
+\begin{align*}
+  f(x+\h)g(x+\h) &= \paren[\agray{.35}\Big]{f(x)+{\dblue f'(x)}\h\ogray{{}+o(h)}} \paren[\agray{.35}\Big]{g(x)+{\dblue g'(x)}\h\ogray{{}+o(h)}} \\
+  &\begin{tikzpicture}[scale=2]
+    \begin{scope}[fill=blue!10]
+      \fill (0,-2) rectangle (2,-3);
+      \fill (2,0) rectangle (3,-2);
+    \end{scope}
+    \begin{scope}[fill=black!5]
+      \fill (2,-2) rectangle (3,-3);
+      \fill (0,-3) rectangle (3.2,-3.2);
+      \fill (3,0) rectangle (3.2,-3.2);
+    \end{scope}
+    \draw (2.1,-2.5) coordinate[label=none:\(
+    \begin{matrix}
+      \ogray{(\dots)h^2}\\
+      \ogray{=o(h)}
+    \end{matrix}
+    \)];
+    \draw (0,0) -- node[above]{\(g(x)\)} (2,0) -- node[above]{\(g'(x)\h\)} (3,0)-- node[above]{\(\ogray{o(h)}\)}(3.2,0);
+    \draw(0,0) -- node[left]{\(f(x)\)} (0,-2) --node[left]{\(f'(x)\h\)} (0,-3) --node[left]{\(\ogray{o(h)}\)}(0,-3.2);
+    \draw
+    (2,0)--(2,-3)
+    (3,0)--(3,-3)
+    (0,-2)--(3,-2)
+    (0,-3)--(3,-3)
+    ;
+    \draw[gray] 
+    (0,-3.2)--(3.2,-3.2)
+    (3.2,0)--(3.2,-3.2);
+    \draw (.6,-1) coordinate[label=none:\(\color{darkgray}f(x)g(x)\)];
+    \draw (.5,-2.5) coordinate[label=none:\(\agray{.15}f(x)g'(x)\h\)];
+    \draw (2,-1) coordinate[label=none:\(\agray{.15}f'(x)g(x)\h\)];
+  \end{tikzpicture}\\
+  &= f(x)g(x) + {\grayunderbrace[white!80!blue]{\paren[\color{white!40!blue}\Big]{\dblue f'(x)g(x) + f(x)g'(x)}}{\dblue(f\circ g)'(x)}\h} \ogray{{}+o(h)}
+\end{align*}
+#+end_export
+**** examples
+***** A constant function, \(f(x)=c\) 
+Then
+#+begin_export latex
+\begin{align*}
+  f(x+\h) &= c\\
+  &=\grayunderbrace{c}{f(x)} + \grayunderbrace{{\dblue 0}\,\h}{\text{linear}} + \grayunderbrace{0}{
+  \begin{smallmatrix}
+    \text{zero error,} \\
+    \text{automatically}\\ \text{sublinear}
+  \end{smallmatrix}
+  }
+\end{align*}
+#+end_export
+so \({\dblue f'(x)}=0\).
+***** An affine function, \(f(x) = a +kx\) 
+#+begin_export latex
+\begin{align*}
+  f(x+\h) &= a + k\paren{x+\h}\\
+  &= a+kx + k\h \\
+  &= \grayunderbrace{a+kx}{f(x)} + \grayunderbrace{{\dblue k}\h}{\text{linear}} + \grayunderbrace{0}{o(\h)}\\
+\end{align*}
+#+end_export
+so \({\dblue f'(x)}={\dblue k}\)
+***** \(f(x)=x^2\)
+By the product rule,
+\[
+f'(x) = x' x + xx'  = x+x =2x.
+\]
+Or, by direct calculation, 
+#+begin_export latex
+\[
+  \begin{tikzpicture}[scale=1]
+    \begin{scope}[fill=blue!20]
+      \fill (0,-2) rectangle (2,-3);
+      \fill (2,0) rectangle (3,-2);
+    \end{scope}
+    \begin{scope}[fill=black!10]
+      \fill (2,-2) rectangle (3,-3);
+    \end{scope}
+    \draw (2,-2.5) coordinate[label=none:\(\ogray{o(h)}\)];
+    \draw (0,0) -- node[above]{\(x\)} (2,0) -- node[above]{\(h\)} (3,0);
+    \draw(0,0) -- node[left]{\(x\)} (0,-2) --node[left]{\(h\)} (0,-3);
+    \draw
+    (2,0)--(2,-3)
+    (3,0)--(3,-3)
+    (0,-2)--(3,-2)
+    (0,-3)--(3,-3)
+    ;
+    \draw (.6,-2.5) coordinate[label=none:\(xh\)];
+    \draw (2.1,-1) coordinate[label=none:\(xh\)\)];
+  \end{tikzpicture}
+\]
+#+end_export
+\[
+(x+h)^2=x^2 +{\dblue 2x}\h + {\ogray \grayunderbrace{h^2}{o(h)}}
+\]
+***** \(f(x)=x^3=x(x^2)\)
+Then
+\[
+f'(x) = x'(x^2) +x(x^2)' = x^2 + 2x^2=  3x^2
+\]
+***** By repeating this process (aka by induction),
+\[
+\paren{x^n}' = n x^{n-1}
+\]
+***** What about division? 
+#+begin_export latex
+\begin{align*}
+  1 &= x^{-1} x \\
+  \intertext{Take derivatives}
+  1'=0&=x^{-1}x' + \paren{x^{-1}}' x \\
+    0&= x^{-1} + (x^{-1})' x \\
+  \intertext{Solve for \(\paren{x^{-1}}\):}
+  \paren{x^{-1}}'&= -x^{-2}
+\end{align*}
+#+end_export
+*** exponent
+**** an important fact about \(e\):
+#+begin_export latex
+\[
+  e^h = 1+ h + {\ogray o(h)}
+\]
+#+end_export
+Equivalently, 
+\[
+  e^{0+\h} = e^0 + {\dblue 1}\h + {\ogray o(h)},
+\]
+or
+\[
+  \paren{t\mapsto e^t}'(0) = {\dblue 1}. 
+\]
+
+#+begin_export latex
+\[
+  \begin{matrix}
+    \begin{tikzpicture}
+      \clip (-1.5,-.5) rectangle (1.5,2);
+      \draw[<->,gray] (-1.5,0) --(1.5,0);
+      \draw[<->,gray] (0,-.5) --(0,2);
+      \draw[samples={10}, domain=-1:1, smooth, variable=\x] plot (\x,{e^(\x)});
+      \draw[blue](-1,0) -- (1,2);
+      \fill (0,1) circle (.05);
+      \draw[gray,opacity=.5] (0,1) circle (.5);
+    \end{tikzpicture}
+  \end{matrix}
+  \xRightarrow{\,\text{zoom}\,}
+  \begin{matrix}
+    \begin{tikzpicture}[scale=3]
+      \clip (0,1) circle (.5);
+      \draw[lightgray,opacity=.9,thin] (0,1) circle (.5);
+      \draw[<->,gray] (-2,0) --(2,0);
+      \draw[<->,gray] (0,-1) --(0,2);
+      \draw[samples={10}, domain=-1:1, smooth, variable=\x] plot (\x,{e^(\x)});
+      \draw[blue](-1,0) -- (1,2);
+      \fill (0,1) circle (.02);
+      \draw[gray,opacity=.5] (0,1) circle (.25);
+    \end{tikzpicture}
+  \end{matrix}
+  \xRightarrow{\,\text{zoom}\,}
+  \begin{matrix}
+    \begin{tikzpicture}[scale=6]
+      \clip (0,1) circle (.25);
+      \draw[lightgray,opacity=.9,thin] (0,1) circle (.25);
+      \draw[<->,gray] (-2,0) --(2,0);
+      \draw[<->,gray] (0,-1) --(0,2);
+      \draw[samples={10}, domain=-1:1, smooth, variable=\x] plot (\x,{e^(\x)});
+      \draw[blue](-1,0) -- (1,2);
+      \fill (0,1) circle (.01);
+    \end{tikzpicture}
+  \end{matrix}
+\]
+#+end_export
+How can we find a number \(e\) that makes this work?
+#+begin_export latex
+\begin{align*}
+  e&\define \lim_{h\to 0} \paren{1+h}^{1/h}\\
+  \shortintertext{or, equivalently,}
+  e&\define \lim_{n\to\infty} \paren[\agray{.3}\bigg]{1+\frac{1}{n}}^n
+\end{align*}
+#+end_export
+
+**** derivative in general?
+\[
+e^{x+h} = e^xe^h = e^x\paren[\agray{.2}\big]{1+h+{\ogray o(h)}} =e^x+ e^xh + {\ogray o(h)}
+\]
+
+
+
+*** TODO newton's method?
+* higher dimensions
+** we need to know what linearity means in higher dimensions
+** we need a good way to describe motion in space
+*** vectors!
+** colloquial definition: \(\text{vector}=\text{magnitude}+\text{direction}\)
+*** how does this compare to the algebra?
+*** it's easier to describe these things /together/ algebraically instead of separate.
+*** look at the plane for concreteness
+**** the points in a plane:
+\[
+\R^2 = \set[\big]{(x,y): x,y\in \R}
+\]
+
+**** also write vectors using matrix notation: 
+#+begin_export latex
+\[
+  (x,y) =
+  \begin{bmatrix}
+    x \\ y
+  \end{bmatrix}
+\]
+#+end_export
+**** magnitude \(\implies\) scaling
+You can stretch or shrink a vector by any real factor \(k\). Write it like multiplication. The direction stays the same but the length changes
+#+begin_export latex
+\begin{align*}
+  2\ 
+  \gparen{\,
+  \begin{tikzpicture}
+    \def\x{1}
+    \def\y{.5}
+    \draw[o->] (0,0) --(\x,\y);
+  \end{tikzpicture}
+  \,
+  }
+  &=\,
+  \begin{tikzpicture}
+    \def\x{1}
+    \def\y{.5}
+    \draw[->] (0,0) --(2*\x,2*\y);
+  \end{tikzpicture} \\
+  .5\ 
+  \gparen{\,
+  \begin{tikzpicture}
+    \def\x{1}
+    \def\y{.5}
+    \draw[o->] (0,0) --(\x,\y);
+  \end{tikzpicture}
+  \,
+  }
+  &=\,
+  \begin{tikzpicture}
+    \def\x{1}
+    \def\y{.5}
+    \draw[->] (0,0) --(.5*\x,.5*\y);
+  \end{tikzpicture}
+\end{align*}
+#+end_export
+***** it's the same as scaling each coordinate
+#+begin_export latex
+\[
+  k(x,y) =
+  \begin{bmatrix}
+    kx \\ ky
+  \end{bmatrix}
+\]
+#+end_export
+#+begin_export latex
+\begin{align*}
+  2\ 
+  \gparen{\,
+  \begin{matrix}
+    \begin{tikzpicture}
+      \def\x{1}
+      \def\y{.5}
+      \draw[->] (0,0) --(\x,\y);
+      \draw[gray] (0,0) -- node[below,black]{\(x\)} (\x,0);
+      \draw[gray] (\x,\y) -- node[right,black]{\(y\)} (\x,0) ;
+    \end{tikzpicture}
+  \end{matrix}
+  \,
+  }
+  &=\,
+    \begin{matrix}
+      \begin{tikzpicture}
+        \def\X{1}
+        \def\Y{.5}
+        \def\x{2*\X}
+        \def\y{2*\Y}
+        \draw[->] (0,0) --(\x,\y);
+        \draw[gray] (0,0) -- node[below,black]{\(2x\)} (\x,0);
+        \draw[gray] (\x,\y) -- node[right,black]{\(2y\)} (\x,0) ;
+      \end{tikzpicture}
+    \end{matrix}
+  \\
+  .5\ 
+  \gparen{\,
+  \begin{tikzpicture}
+    \def\x{1}
+    \def\y{.5}
+    \draw[o->] (0,0) --(\x,\y);
+  \end{tikzpicture}
+  \,
+  }
+  &=\,
+    \begin{matrix}
+      \begin{tikzpicture}
+        \def\X{1}
+        \def\Y{.5}
+        \def\x{.5*\X}
+        \def\y{.5*\Y}
+        \draw[->] (0,0) --(\x,\y);
+        \draw[gray] (0,0) -- node[below,black]{\scriptsize{\(.5x\)}} (\x,0);
+        \draw[gray] (\x,\y) -- node[right,black]{\scriptsize{\(.5y\)}} (\x,0) ;
+      \end{tikzpicture}
+    \end{matrix}
+\end{align*}
+#+end_export
+**** sums \(=\) lining vectors up, tail to tip. 
+cumulative journey
+#+begin_export latex
+\[
+  \begin{matrix}
+    \begin{tikzpicture}
+      \draw[->] (0,0) --(2,0);
+    \end{tikzpicture}
+  \end{matrix}
+  \ 
+  +
+  \ 
+  \begin{matrix}
+    \begin{tikzpicture}
+      \draw[->]  (0,0)-- (1,1);
+    \end{tikzpicture}
+  \end{matrix}
+  \ 
+  =
+  \ 
+  \begin{matrix}
+    \begin{tikzpicture}
+      \draw[->] (0,0) --(2,0);
+      \draw[->,xshift=2cm] (0,0)-- (1,1);
+      \draw[->,thick] (0,0) --(3,1);
+    \end{tikzpicture}
+  \end{matrix}
+\]
+#+end_export
+***** same as adding each coordinate:
+#+begin_export latex
+\[
+  \begin{bmatrix}
+    a \\ b 
+  \end{bmatrix}
+  +
+  \begin{bmatrix}
+    c \\ d
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    a + c\\ b+d
+  \end{bmatrix}
+\]
+#+end_export
+#+begin_export latex
+\[
+  \begin{matrix}
+    \begin{tikzpicture}
+      \def\a{2}
+      \def\b{.5}
+      \def\c{1}
+      \def\d{1}
+      \draw[gray] (0,0) --node[below]{\color{black}\(a\)}(\a,0);
+      \draw[gray] (\a,0) --node[right]{\color{black}\(b\)} +(0,\b);
+      \draw[->] (0,0)--(\a,\b);
+    \end{tikzpicture}
+  \end{matrix}
+  \ 
+  +
+  \ 
+  \begin{matrix}
+    \begin{tikzpicture}
+      \def\a{0}
+      \def\b{0}
+      \def\c{1}
+      \def\d{1}
+      \draw[gray] (\a,\b) --node[below]{\color{black}\(c\)} +(\c,0);
+      \draw[gray] (\a+\c,\b) --node[right]{\color{black}\(d\)} +(0,\d);
+      \draw[->] (\a,\b)-- +(\c,\d);
+      \draw[->] (0,0) -- (\a+\c,\b+\d);
+    \end{tikzpicture}
+  \end{matrix}
+  \ =\ 
+  \begin{matrix}
+    \begin{tikzpicture}
+      \def\a{2}
+      \def\b{.5}
+      \def\c{1}
+      \def\d{1}
+      \def\dblack{\color{gray}}
+      \draw[lightgray] (\a,0) --node[none]{\dblack \scriptsize\(b\)} +(0,\b);
+      \draw[->] (\a,\b)-- +(\c,\d);
+      \draw[lightgray] (\a,\b) --node[none]{\dblack \scriptsize\(c\)} +(\c,0);
+      \draw[lightgray] (\a+\c,\b) --node[none]{\dblack \scriptsize\(d\)} +(0,\d);
+      \draw[->] (0,0)--(\a,\b);
+      \draw[lightgray] (0,0) --node[none]{\dblack \scriptsize\(a\)} (\a,0);
+      \draw[->,thick] (0,0) -- (\a+\c,\b+\d);
+      \draw[|<->|,gray,yshift=-2ex] (0,0) --node[below]{\color{black}\(a+c\)} (\a+\c,0);
+      \draw[|<->|,gray,xshift=2ex] (\a+\c,0) --node[right]{\color{black}\(b+d\)} +(0,\b+\d);
+    \end{tikzpicture}
+  \end{matrix}
+\]
+#+end_export
+*** \(\vec x\)
+** start with moving around in space:
+*** the plane \(\R^2\)
+**** we can reach every point in the plane by moving in two directions:
+***** along the \(x\)-axis
+***** along the \(y\)-axis
+**** we can describe that using vectors
+***** magnitude \(+\) direction
+****** how to make that precise?
+****** magnitude \(\implies\) scaling (stretch and shrink)
+We can /scale/ a vector given a real number. Write this like multiplication
+#+begin_export latex
+\[
+  k(x,y) = (kx,ky)
+\]
+#+end_export
+***** two notations
+#+begin_export latex
+\[
+  (x,y) =
+  \begin{bmatrix}
+    x \\ y
+  \end{bmatrix}
+\]
+#+end_export
+**** define
+#+begin_export latex
+\[
+  \e_1 = (1,0)=
+  \begin{bmatrix}
+    1 \\ 0
+  \end{bmatrix}
+  \qquad
+  \begin{tikzcd}
+    \draw[gray] (-1.3,0) -- (1.3,0) (0,-1.3) --(0,1.3);
+    \draw[thick,->] (0,0)--(1,0);
+  \end{tikzcd}
+\]
+\[
+  \e_2= (0,1) =
+  \begin{bmatrix}
+    0\\ 1
+  \end{bmatrix}
+  \qquad
+  \begin{tikzcd}
+    \draw[gray] (-1.3,0) -- (1.3,0) (0,-1.3) --(0,1.3);
+    \draw[thick,->] (0,0)--(0,1);
+  \end{tikzcd}
+\]
+#+end_export
+**** scalar multiplication (scaling)
+***** multiplying a vector by \(k\) scales it/ stretches it out by a factor of \(k\)
+#+begin_export latex
+\[
+  k
+  \begin{bmatrix}
+    x \\ y
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    kx \\ ky 
+  \end{bmatrix}
+\]
+#+end_export
+***** then \(k\e_1\) means go distance \(k\) in the \(\e_1\) direction
+**** vector addition
+***** travel along the magnitude & direction of one vector and then the next 
+#+begin_export latex
+\[
+  \begin{bmatrix}
+    a \\ b
+  \end{bmatrix}
+  +
+  \begin{bmatrix}
+    x \\ y
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    a + x \\ b + y
+  \end{bmatrix}
+\]
+#+end_export
+**** reaching a point via vectors
+#+begin_export latex
+\[
+  \begin{tikzpicture}
+    \def\x{2}
+    \def\y{3}
+    \draw[gray] (-1,0) --(4,0) (0,-1)--(0,4);
+    \draw[->] (0,0) -- (\x,\y) coordinate[label={\((x,y) \)}];
+    \draw[->] (0,0)-- node[below]{\(x\e_1\)} (\x,0);
+    \draw (\x,0)-- node[right]{\(y\e_2\)} (\x,\y);
+  \end{tikzpicture}
+\]
+so
+\[
+  (x,y)=
+  \begin{bmatrix}
+    x \\ y
+  \end{bmatrix}
+  =x\e_1+y\e_2
+\]
+#+end_export
+** What's the multidimensional version of proportional?
