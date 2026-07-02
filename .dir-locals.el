@@ -3,16 +3,12 @@
    ("scrartcl" "\\documentclass[11pt]{scrartcl}"
     ("\\section{%s}" . "\\section*{%s}")
     ("\\subsection{%s}" . "\\subsection*{%s}")
-    ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
-    ("\\paragraph{%s}" . "\\paragraph*{%s}")
-    ("\\subparagraph{%s}" . "\\subparagraph*{%s}"))
+    ("\\subsubsection{%s}" . "\\subsubsection*{%s}"))
    ("scrbook" "\\documentclass[11pt]{scrbook}"
     ("\\chapter{%s}" . "\\chapter*{%s}")
     ("\\section{%s}" . "\\section*{%s}")
     ("\\subsection{%s}" . "\\subsection*{%s}")
-    ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
-    ("\\paragraph{%s}" . "\\paragraph*{%s}")
-    ("\\subparagraph{%s}" . "\\subparagraph*{%s}")))
+    ("\\subsubsection{%s}" . "\\subsubsection*{%s}")))
   (org-latex-default-packages-alist)
   (org-latex-engraved-preamble .
 "\\usepackage{fvextra}
