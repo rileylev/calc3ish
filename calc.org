@@ -989,6 +989,7 @@ cumulative journey
 \[
   \begin{tikzpicture}
     \draw[->] (0,0) -- (1,1);
+    \fill (0,0) circle (.05);
   \end{tikzpicture},
   \qquad
   \begin{tikzpicture}
@@ -1616,6 +1617,74 @@ So an arbitrary vector rotates to
   \end{matrix}
 \]
 #+end_export
-
-
-
+****** we can derive the trig sum formula this way:
+Abbreviate
+\[
+  c_\theta = \cos \theta \qquad s_\theta = \sin\theta
+\]
+Rotating by \(\alpha+\beta\) is the same as rotating by \(\beta\) and then \(\alpha\) 
+\[
+  R_{\alpha+\beta} = R_\alpha R_\beta
+\]
+Rotate \(\e_1\) to get a vector whose coordinates are \(\cos\) and \(\sin\):
+#+begin_export latex
+\[
+  R_{\alpha+\beta} \e_1 =
+  \begin{bmatrix}
+    c_{\alpha+\beta} & -s_{\alpha+\beta} \\
+    s_{\alpha+\beta} & c_{\alpha+\beta}
+  \end{bmatrix}
+  \begin{bmatrix}
+    1 \\ 0
+  \end{bmatrix} \\
+  =
+  \begin{bmatrix}
+    c_{\alpha+\beta} \\
+    s_{\alpha+\beta} \\
+  \end{bmatrix}
+\]
+#+end_export
+But this is the same as rotating in two steps: 
+#+begin_export latex
+\begin{align*}
+  \begin{bmatrix}
+    c_{\alpha+\beta} \\
+    s_{\alpha+\beta}
+  \end{bmatrix}
+  & = R_{\alpha+\beta}\e_1\\
+  &=
+    R_\alpha R_\beta \e_1  \\
+  &=
+    \begin{bmatrix}
+      c_\alpha & -s_\alpha \\
+      s_\alpha & c_\alpha
+    \end{bmatrix}
+    \begin{bmatrix}
+      c_\beta & -s_\beta \\
+      s_\beta & c_\beta
+    \end{bmatrix}
+    \begin{bmatrix}
+      1 \\ 0
+    \end{bmatrix} \\
+  &=
+    \begin{bmatrix}
+      c_\alpha & -s_\alpha \\
+      s_\alpha & c_\alpha
+    \end{bmatrix}
+    \begin{bmatrix}
+      c_\beta \\ 
+      s_\beta
+    \end{bmatrix} \\
+  \begin{bmatrix}
+    c_{\alpha+\beta} \\
+    s_{\alpha+\beta}
+  \end{bmatrix}
+  &=
+    \begin{bmatrix}
+      c_\alpha c_\beta -s_\alpha s_\beta \\
+      s_\alpha c_\beta + c_\alpha s_\beta
+    \end{bmatrix}
+\end{align*}
+#+end_export
+* bib
+\printbibliography
