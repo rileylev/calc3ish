@@ -1576,7 +1576,7 @@ So an arbitrary vector rotates to
   \end{bmatrix}
   \begin{bmatrix}
     x \\ y
-  \end{bmatrix}
+  \end{bmatrix} 
   =
   \begin{bmatrix}
     x\cos\theta - y\sin\theta \\
@@ -1584,5 +1584,38 @@ So an arbitrary vector rotates to
   \end{bmatrix}
 \]
 #+end_export
+#+begin_export latex
+\[
+  \def\t{3.1415/6}
+  \def\x{2}
+  \def\y{.5}
+  \begin{matrix}
+    \begin{tikzpicture}[scale=1.2]
+      \draw[lightgray,thin] (0,0) circle (1);
+      \draw[gray,thin] (-1.2,0) -- (1.2,0)
+      (0,-1.2)--(0,1.2);
+      \draw[lightgray] (0,0) rectangle (\x,\y);
+      \draw[->] (0,0)--(1,0);
+      \draw[->] (0,0)--(0,1);
+      \draw[->,thick] (0,0) -- (\x,\y);
+    \end{tikzpicture}
+  \end{matrix}
+  \implies
+  \begin{matrix}
+    \begin{tikzpicture}[scale=1.2]
+      \draw[lightgray,thin] (0,0) circle (1);
+      \draw[gray,thin] (-1.2,0) -- (1.2,0)
+      (0,-1.2)--(0,1.2);
+      \begin{scope}[rotate=\t r]
+        \draw[lightgray] (0,0) rectangle (\x,\y);
+        \draw[->] (0,0)--(1,0);
+        \draw[->] (0,0)--(0,1);
+        \draw[->,thick] (0,0) -- (\x,\y);
+      \end{scope}
+    \end{tikzpicture}
+  \end{matrix}
+\]
+#+end_export
+
 
 
